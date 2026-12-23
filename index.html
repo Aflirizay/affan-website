@@ -108,7 +108,7 @@
       <label for="contactMessage">Your message</label>
       <textarea id="contactMessage" name="message" rows="6" maxlength="2000" placeholder="Write your message..." required></textarea>
       <button class="btn contact-submit" type="submit">Send message</button>
-      <p class="contact-note" id="contactNote" aria-live="polite">This form is a preview and isn't connected yet, so messages won't be sent.</p>
+      <p class="contact-note" id="contactNote" aria-live="polite">Your message will be sent securely.</p>
     </form>
   </div>
 </div></section>
@@ -133,9 +133,34 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 updateCard();updateScore();
 
-$("contactForm").addEventListener("submit",e=>{
+$("contactForm").addEventListener("submit", async e=>{
   e.preventDefault();
-  $("contactNote").textContent="Thanks for filling this out! The form still needs a secure form service connected before messages can be delivered.";
+  const form=$("contactForm");
+  const button=form.querySelector('button[type="submit"]');
+  const note=$("contactNote");
+  button.disabled=true;
+  button.textContent="Sending...";
+  note.textContent="Sending your message securely...";
+  try {
+    const response=await fetch("/api/contact", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:$("contactName").value.trim(),
+        email:$("contactEmail").value.trim(),
+        message:$("contactMessage").value.trim()
+      })
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.error || "Message could not be sent.");
+    note.textContent="Thanks! Your message was sent.";
+    form.reset();
+  } catch(error) {
+    note.textContent=error.message || "Something went wrong. Please try again later.";
+  } finally {
+    button.disabled=false;
+    button.textContent="Send message";
+  }
 });
 
 </script>
