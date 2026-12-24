@@ -107,6 +107,7 @@
       <input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" placeholder="Enter your email" required>
       <label for="contactMessage">Your message</label>
       <textarea id="contactMessage" name="message" rows="6" maxlength="2000" placeholder="Write your message..." required></textarea>
+      <input id="contactBotcheck" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <button class="btn contact-submit" type="submit">Send message</button>
       <p class="contact-note" id="contactNote" aria-live="polite">Your message will be sent securely.</p>
     </form>
@@ -133,8 +134,8 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 updateCard();updateScore();
 
-// GitHub Pages can't run the email server, so the form posts to the one on Render.
-const CONTACT_URL=location.hostname.endsWith("github.io")?"https://affan-website.onrender.com/api/contact":"/api/contact";
+// Web3Forms emails each message to the site owner. This access key is meant to be public.
+const WEB3FORMS_KEY="b7702789-0bed-4d6c-af99-50480a3d717b";
 $("contactForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const form=$("contactForm");
@@ -142,19 +143,22 @@ $("contactForm").addEventListener("submit", async e=>{
   const note=$("contactNote");
   button.disabled=true;
   button.textContent="Sending...";
-  note.textContent="Sending your message... this can take up to a minute.";
+  note.textContent="Sending your message...";
   try {
-    const response=await fetch(CONTACT_URL, {
+    const response=await fetch("https://api.web3forms.com/submit", {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({
+        access_key:WEB3FORMS_KEY,
+        subject:"AFFAN website message from "+$("contactName").value.trim(),
+        botcheck:$("contactBotcheck").checked,
         name:$("contactName").value.trim(),
         email:$("contactEmail").value.trim(),
         message:$("contactMessage").value.trim()
       })
     });
     const result=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error || "Message could not be sent.");
+    if(!response.ok || !result.success) throw new Error("Message could not be sent. Please try again later.");
     note.textContent="Thanks! Your message was sent.";
     form.reset();
   } catch(error) {

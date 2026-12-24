@@ -1,19 +1,11 @@
-AFFAN website with working contact-form backend
+AFFAN website, hosted on GitHub Pages
 
-Files:
-- index.html: website homepage and contact form
-- server.js: Express server and secure email endpoint
-- package.json: dependencies and start command
+- index.html: the whole website, including the contact form
 
-The parent/guardian managing the Render service must add these Render environment variables:
-- RESEND_API_KEY
-- CONTACT_TO_EMAIL
-- CONTACT_FROM_EMAIL (optional, see below)
+The contact form sends messages through Web3Forms (https://web3forms.com), which
+emails them to the address the access key was created with. The access key in
+index.html is designed to be public. To change the destination, create a new key
+and replace WEB3FORMS_KEY in index.html.
 
-Never put the Resend API key in index.html or commit it to GitHub.
-Without CONTACT_FROM_EMAIL, mail is sent from onboarding@resend.dev, which only
-delivers to the email address the Resend account was created with, so set
-CONTACT_TO_EMAIL to that address. To send elsewhere, verify a domain in Resend and
-set CONTACT_FROM_EMAIL to an address on it.
-
-The site itself is on GitHub Pages; its form posts to https://affan-website.onrender.com.
+server.js and package.json are the earlier Render/Resend email server. The form no
+longer uses them.
