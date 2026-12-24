@@ -133,6 +133,8 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 updateCard();updateScore();
 
+// GitHub Pages can't run the email server, so the form posts to the one on Render.
+const CONTACT_URL=location.hostname.endsWith("github.io")?"https://affan-website.onrender.com/api/contact":"/api/contact";
 $("contactForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const form=$("contactForm");
@@ -140,9 +142,9 @@ $("contactForm").addEventListener("submit", async e=>{
   const note=$("contactNote");
   button.disabled=true;
   button.textContent="Sending...";
-  note.textContent="Sending your message securely...";
+  note.textContent="Sending your message... this can take up to a minute.";
   try {
-    const response=await fetch("/api/contact", {
+    const response=await fetch(CONTACT_URL, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
